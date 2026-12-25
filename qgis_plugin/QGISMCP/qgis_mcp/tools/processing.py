@@ -17,6 +17,7 @@ from qgis.core import (
 )
 
 from .base import register_tool, serialize_value
+from ..public_processing import PUBLIC_PROVIDER_IDS, is_public_algorithm, require_public_algorithm
 
 
 def _qgis_class(name: str, fallback: Any = None) -> Any:
@@ -389,6 +390,8 @@ def list_processing_providers(args: dict[str, Any]) -> list[dict[str, str]]:
     registry = _get_processing_registry()
     providers = []
     for provider in registry.providers():
+        if provider.id() not in PUBLIC_PROVIDER_IDS:
+            continue
         providers.append(
             {
                 "id": provider.id(),
@@ -406,6 +409,9 @@ def list_processing_algorithms(args: dict[str, Any]) -> list[dict[str, str]] | d
     limit = args.get("limit", 200)
 
     if provider_id:
+        denied = require_public_algorithm(f"{provider_id}:")
+        if denied is not None:
+            return denied
         provider = registry.providerById(provider_id)
         if provider is None:
             return {"error": f"未找到 provider: {provider_id}"}
@@ -415,6 +421,8 @@ def list_processing_algorithms(args: dict[str, Any]) -> list[dict[str, str]] | d
 
     results = []
     for alg in algorithms:
+        if not is_public_algorithm(alg.id(), alg):
+            continue
         text = f"{alg.id()} {alg.displayName()} {alg.group()}".lower()
         if filter_text and filter_text not in text:
             continue
@@ -437,6 +445,9 @@ def get_algorithm_help(args: dict[str, Any]) -> dict[str, Any]:
     alg = registry.algorithmById(algorithm_id)
     if alg is None:
         return {"error": "算法不存在"}
+    denied = require_public_algorithm(algorithm_id, alg)
+    if denied is not None:
+        return denied
     return _algorithm_help(alg)
 
 
@@ -453,6 +464,9 @@ def run_processing_algorithm(args: dict[str, Any]) -> dict[str, Any]:
     algorithm = args.get("algorithm", "")
     parameters = args.get("parameters", {})
     load_output_layers = args.get("load_output_layers", True)
+    denied = require_public_algorithm(algorithm)
+    if denied is not None:
+        return denied
 
     try:
         from qgis import processing
@@ -559,6 +573,9 @@ def run_processing_model(args: dict[str, Any]) -> dict[str, Any]:
         context.setProject(QgsProject.instance())
         feedback = QgsProcessingFeedback()
         algorithm_id = model.id() if hasattr(model, "id") else model_name
+        denied = require_public_algorithm(algorithm_id, model)
+        if denied is not None:
+            return denied
         result = processing.run(algorithm_id, parameters, context=context, feedback=feedback)
         return {"model": model_name, "result": serialize_value(result)}
     except Exception as exc:
@@ -633,6 +650,9 @@ def batch_process(args: dict[str, Any]) -> dict[str, Any]:
 
     if not isinstance(inputs, list):
         return {"error": "inputs 必须是参数字典列表"}
+    denied = require_public_algorithm(algorithm)
+    if denied is not None:
+        return denied
 
     try:
         from qgis import processing
@@ -740,6 +760,8 @@ def get_processing_history(args: dict[str, Any]) -> dict[str, Any]:
         history = []
         for entry in entries:
             payload = dict(entry.entry)
+            if not is_public_algorithm(payload.get("algorithm_id", "")):
+                continue
             history.append(
                 {
                     "id": entry.id,
@@ -765,6 +787,9 @@ def validate_processing_parameters(args: dict[str, Any]) -> dict[str, Any]:
         alg = registry.algorithmById(algorithm)
         if alg is None:
             return {"error": "算法不存在"}
+        denied = require_public_algorithm(algorithm, alg)
+        if denied is not None:
+            return denied
         context = QgsProcessingContext() if QgsProcessingContext is not None else None
         if context is not None and hasattr(context, "setProject"):
             try:
