@@ -10,7 +10,7 @@ An open-source DeepSeek Harness conversation mode and QGIS 4.x companion plugin 
 - **QGISMCP** local MCP service with 230 public QGIS tools.
 - **qgis-plugin-builder** skill for creating, testing and packaging public QGIS plugins.
 
-The service listens on `127.0.0.1:8765` and starts in read-only mode. QGIS must be running with the companion plugin enabled before QGIS tools can be called.
+The service listens on `127.0.0.1:18765` and starts in read-only mode. QGIS must be running with the companion plugin enabled before QGIS tools can be called.
 
 ## Repository status
 

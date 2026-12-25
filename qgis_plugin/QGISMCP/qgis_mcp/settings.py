@@ -7,7 +7,7 @@ from typing import Any
 @dataclass(frozen=True)
 class QgisMcpSettings:
     enabled: bool = True
-    port: int = 8765
+    port: int = 18765
     permission_level: int = 1
 
     def validate(self) -> None:
@@ -37,7 +37,7 @@ def load_settings(store: Any = None) -> QgisMcpSettings:
         store = QgsSettings()
     config = QgisMcpSettings(
         enabled=_boolean(store.value("QGISMCP/enabled", True)),
-        port=int(store.value("QGISMCP/port", 8765)),
+        port=int(store.value("QGISMCP/port", 18765)),
         permission_level=int(store.value("QGISMCP/permission_level", 1)),
     )
     config.validate()

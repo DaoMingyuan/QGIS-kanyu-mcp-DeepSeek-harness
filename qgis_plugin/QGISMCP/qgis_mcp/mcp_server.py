@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import deque
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,6 +24,7 @@ class _MCPHTTPServer(ThreadingHTTPServer):
     ) -> None:
         self.tool_registry = tool_registry
         self.tool_executor = tool_executor
+        self.recent_methods = deque(maxlen=64)
         super().__init__(address, _MCPHandler)
 
 
@@ -171,6 +173,7 @@ class _MCPHandler(BaseHTTPRequestHandler):
                     "service": "QGISMCP",
                     "tool_count": len(tools),
                     "protocol_versions": list(_SUPPORTED_PROTOCOL_VERSIONS),
+                    "recent_methods": list(self.server.recent_methods),
                 },
             )
         else:
@@ -217,6 +220,7 @@ class _MCPHandler(BaseHTTPRequestHandler):
         if not isinstance(method, str) or not isinstance(params, dict):
             self._rpc_error(request_id, -32600, "Invalid Request", 400)
             return
+        self.server.recent_methods.append(method)
 
         if method == "notifications/initialized":
             self.send_response(202)

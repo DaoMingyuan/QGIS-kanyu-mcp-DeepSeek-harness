@@ -15,7 +15,7 @@
 - DSH npm `latest=0.3.0-rc.4`，官方 `alpha=0.4.0-alpha.1`；实测后确定 engines，禁止仅凭文档声明兼容。
 - GitHub slug 为 `QGIS-kanyu-mcp-DeepSeek-harness`；MCP namespace 必须为 `QGISMCP`。
 - QGIS 最低 4.0.3、当前基线 4.4.0，实际打印 `Qgis.QGIS_VERSION` 和退出码。
-- 默认 `127.0.0.1:8765/mcp`、只读权限、按需加载工具；DSH 在 QGIS 离线时仍可启动。
+- 默认 `127.0.0.1:18765/mcp`、只读权限、按需加载工具；DSH 在 QGIS 离线时仍可启动。
 - 仅复制白名单公开实现；原仓库已有脏工作区，禁止修改、暂存或提交原仓库。
 - 不发布 VIP/授权/许可证/加密/混淆/私有原生桥接及二进制、用户数据、密钥、日志和本机私有路径。
 - Python 只做 QGIS API 编排；统计私有桥接替换为 QGIS C++ 统计 API，不写 Python 数值核心回退。
@@ -72,7 +72,7 @@
 - [ ] **Step 3: 实现有界协议与主线程执行**
   - HTTP 只绑定回环；拒绝非本机 Host 和非 JSON POST；通过 Qt queued invocation 执行工具，主线程内直接执行，避免 `BlockingQueuedConnection` 自死锁。
 - [ ] **Step 4: 实现端口、只读/可写/完全控制设置与状态动作**
-  - `QGISMCP/{enabled,port,permission_level}` 使用 `QgsSettings`；默认 enabled=true、port=8765、permission=1。端口冲突显示真实错误，不悄悄换端口。
+  - `QGISMCP/{enabled,port,permission_level}` 使用 `QgsSettings`；默认 enabled=true、port=18765、permission=1。端口冲突显示真实错误，不悄悄换端口。
 - [ ] **Step 5: 运行单元与 QGIS 4.0.3/4.4.0 集成测试**
   - `python -m unittest tests.test_mcp_server tests.test_main_thread`
   - 两个 `python-qgis.bat -u tests/qgis_mcp_integration.py`，断言插件加载→HTTP 调用→卸载→重载及实际版本。

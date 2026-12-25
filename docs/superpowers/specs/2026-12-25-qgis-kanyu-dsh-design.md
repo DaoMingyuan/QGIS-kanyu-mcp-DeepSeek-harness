@@ -17,7 +17,7 @@
 - DSH npm `latest` 当前为 `0.3.0-rc.4`，官方源码与 `alpha` 当前为 `0.4.0-alpha.1`；使用二者共有的 `dsh-agent-preset` 和 `dsh-mcp-client` 公共 API，声明兼容范围并实测可用版本。
 - DSH 桌面端 profile 名为 `desktop`，安装命令使用 `dsh plugin --profile desktop add ...`；实际桌面内置 CLI 的路径由安装检测脚本解析。
 - `QGISMCP` 是 32 字符以内的合法 MCP namespace，工具公开名为 `mcp__QGISMCP__<tool>`。
-- QGIS 服务仅绑定 `127.0.0.1`，默认端口 `8765`，支持本机配置端口和自动重连；QGIS 未启动时 DSH 仍可启动。
+- QGIS 服务仅绑定 `127.0.0.1`，默认端口 `18765`，支持本机配置端口和自动重连；QGIS 未启动时 DSH 仍可启动。
 - QGIS 4.x / Qt6，最低支持 4.0.3，当前验证基线 4.4.0。QGIS Python 层只编排公开 QGIS API；没有自研原生算法或授权模块。
 - 不复制原仓库 Git 历史、私有配置、授权/许可证、VIP 算法清单、加密/混淆、原生桥接、原生二进制、用户数据库、日志、密钥和本机路径。
 - Processing 仅开放公开 QGIS 提供方，防止开源桥接成为其他商业算法的调用通道。
@@ -47,7 +47,7 @@ DSH Desktop / Web
       ├─ GIS persona + qgis-plugin-builder skill
       ├─ DSH native tools / approval / attachments
       └─ dsh-mcp-client (serverName=QGISMCP)
-                    │ Streamable HTTP 127.0.0.1:8765/mcp
+                    │ Streamable HTTP 127.0.0.1:18765/mcp
                     ▼
 QGIS 4.x QGISMCP plugin
   ├─ lifecycle + settings UI
@@ -95,6 +95,6 @@ QGIS 4.x QGISMCP plugin
 ## 实施决策
 
 - 仓库 slug 使用连字符，展示名称保留空格。
-- 默认端口固定为 `8765`，用户可在 QGIS 设置和 DSH profile patch 中同步修改。
+- 默认端口固定为 `18765`，用户可在 QGIS 设置和 DSH profile patch 中同步修改。
 - 默认只读，不自动打开完全控制或任意代码执行权限。
 - 社区发布优先采用官方认可的 `dsh-plugin` topic、GitHub Release 和可提交索引；第三方目录必须验证其实际提交渠道。

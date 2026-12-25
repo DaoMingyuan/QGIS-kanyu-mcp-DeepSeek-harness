@@ -14,7 +14,7 @@ if (preset?.name !== '@deepseek-ai/dsh-agent-preset' || preset.config?.id !== 'q
 if (mcp?.name !== '@deepseek-ai/dsh-mcp-client' || mcp.config?.serverName !== 'QGISMCP') {
   throw new Error('Invalid QGISMCP registration')
 }
-if (mcp.config.transport !== 'streamable-http' || mcp.config.url !== 'http://127.0.0.1:8765/mcp') {
+if (mcp.config.transport !== 'streamable-http' || mcp.config.url !== 'http://127.0.0.1:18765/mcp') {
   throw new Error('QGISMCP must use the loopback Streamable HTTP endpoint')
 }
 if (mcp.config.failOnStartupError !== false || mcp.config.toolLoading !== 'on-demand') {

@@ -24,10 +24,10 @@ class PluginEntryTests(unittest.TestCase):
         from QGISMCP import qgis_mcp_plugin
 
         server = MagicMock()
-        server.start.return_value = 8765
+        server.start.return_value = 18765
         qgis_mcp_plugin.MCPServer = MagicMock(return_value=server)
         qgis_mcp_plugin.load_settings = MagicMock(
-            return_value=qgis_mcp_plugin.QgisMcpSettings(enabled=True, port=8765, permission_level=1)
+            return_value=qgis_mcp_plugin.QgisMcpSettings(enabled=True, port=18765, permission_level=1)
         )
         sys.modules["QGISMCP.qgis_mcp.main_thread"] = MagicMock(
             MainThreadToolExecutor=MagicMock(return_value=MagicMock())

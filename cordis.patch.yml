@@ -19,8 +19,6 @@
                 Use public QGIS providers only. Keep geometry, CRS and coordinate precision explicit; do not invent algorithms, fields or results.
                 QGIS GUI and project mutations belong on the QGIS main thread. Load on-demand tools with mcp__QGISMCP__load_tools when needed.
                 For QGIS plugin development, load qgis-plugin-builder and use its public development, test and packaging workflow.
-          - id: progress-updates
-            name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -138,7 +136,7 @@
       config:
         serverName: QGISMCP
         transport: streamable-http
-        url: http://127.0.0.1:8765/mcp
+        url: http://127.0.0.1:18765/mcp
         failOnStartupError: false
         startupTimeoutMs: 5000
         toolCallTimeoutMs: 120000
