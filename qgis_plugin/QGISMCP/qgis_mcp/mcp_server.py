@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+from typing import Any, Callable
 
 
 _SUPPORTED_PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
@@ -13,10 +13,16 @@ _MAX_MCP_IMAGES = 4
 
 class _MCPHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
-    allow_reuse_address = True
+    allow_reuse_address = False
 
-    def __init__(self, address: tuple[str, int], tool_registry: Any) -> None:
+    def __init__(
+        self,
+        address: tuple[str, int],
+        tool_registry: Any,
+        tool_executor: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None,
+    ) -> None:
         self.tool_registry = tool_registry
+        self.tool_executor = tool_executor
         super().__init__(address, _MCPHandler)
 
 
@@ -63,18 +69,51 @@ class _MCPHandler(BaseHTTPRequestHandler):
 
     def _mcp_tools(self) -> list[dict[str, Any]]:
         result = []
+        catalog = {
+            item.get("name"): item
+            for item in self.server.tool_registry.tool_catalog()
+            if isinstance(item, dict)
+        }
         for schema in self.server.tool_registry.list_tools():
             function = schema["function"]
+            name = function["name"]
+            metadata = catalog.get(name, {})
+            read_only = bool(metadata.get("read_only", False))
             result.append(
                 {
-                    "name": function["name"],
+                    "name": name,
                     "description": function.get("description", ""),
                     "inputSchema": function.get(
                         "parameters", {"type": "object", "properties": {}}
                     ),
+                    "annotations": {
+                        "readOnlyHint": read_only,
+                        "destructiveHint": not read_only,
+                        "idempotentHint": False,
+                        "openWorldHint": True,
+                    },
                 }
             )
         return result
+
+    def _call_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        if self.server.tool_executor is not None:
+            return self.server.tool_executor(name, arguments)
+        return self.server.tool_registry.call(name, arguments)
+
+    def _host_allowed(self) -> bool:
+        hostname = self.headers.get("Host", "").split(":", 1)[0].strip().lower()
+        return hostname in {"127.0.0.1", "localhost"}
+
+    def _request_allowed(self) -> bool:
+        if not self._host_allowed():
+            self._send_json(403, {"error": "local requests only"})
+            return False
+        content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+        if content_type != "application/json":
+            self._send_json(415, {"error": "application/json required"})
+            return False
+        return True
 
     def _extract_image_content(self, value: Any) -> list[dict[str, str]]:
         if not isinstance(value, dict):
@@ -114,6 +153,9 @@ class _MCPHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self) -> None:
+        if not self._host_allowed():
+            self._send_json(403, {"error": "local requests only"})
+            return
         if self.path == "/tools":
             tools = [s["function"]["name"] for s in self.server.tool_registry.list_tools()]
             self._send_json(200, {"tools": tools, "count": len(tools)})
@@ -135,6 +177,8 @@ class _MCPHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "not found"})
 
     def do_POST(self) -> None:
+        if not self._request_allowed():
+            return
         if self.path not in ("/call", "/mcp"):
             self._send_json(404, {"error": "not found"})
             return
@@ -155,7 +199,7 @@ class _MCPHandler(BaseHTTPRequestHandler):
         if not isinstance(arguments, dict):
             self._send_json(400, {"error": "arguments must be an object"})
             return
-        self._send_json(200, self.server.tool_registry.call(name, arguments))
+        self._send_json(200, self._call_tool(name, arguments))
 
     def _rpc_error(self, request_id: Any, code: int, message: str, status: int = 200) -> None:
         self._send_json(
@@ -210,7 +254,7 @@ class _MCPHandler(BaseHTTPRequestHandler):
             if not isinstance(name, str) or not name or not isinstance(arguments, dict):
                 self._rpc_error(request_id, -32602, "Invalid params")
                 return
-            call_result = self.server.tool_registry.call(name, arguments)
+            call_result = self._call_tool(name, arguments)
             is_error = "error" in call_result
             value = call_result.get("error") if is_error else call_result.get("result")
             image_content = [] if is_error else self._extract_image_content(value)
@@ -237,8 +281,14 @@ class _MCPHandler(BaseHTTPRequestHandler):
 class MCPServer:
     """本机 MCP 服务；兼容旧 REST 端点并提供 `/mcp` JSON-RPC。"""
 
-    def __init__(self, tool_registry: Any, port: int = 0) -> None:
+    def __init__(
+        self,
+        tool_registry: Any,
+        port: int = 0,
+        tool_executor: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None,
+    ) -> None:
         self.tool_registry = tool_registry
+        self.tool_executor = tool_executor
         self.port = port
         self._httpd: _MCPHTTPServer | None = None
         self._thread: threading.Thread | None = None
@@ -247,11 +297,11 @@ class MCPServer:
         """启动服务，返回实际绑定的端口。重复调用会返回现有端口。"""
         if self._httpd is not None:
             return int(self._httpd.server_address[1])
-        self._httpd = _MCPHTTPServer(("127.0.0.1", self.port), self.tool_registry)
+        self._httpd = _MCPHTTPServer(("127.0.0.1", self.port), self.tool_registry, self.tool_executor)
         actual_port = int(self._httpd.server_address[1])
         self._thread = threading.Thread(
             target=self._httpd.serve_forever,
-            name=f"KanyuMCP-{actual_port}",
+            name=f"QGISMCP-{actual_port}",
             daemon=True,
         )
         self._thread.start()
