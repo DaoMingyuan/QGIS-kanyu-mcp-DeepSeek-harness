@@ -42,11 +42,11 @@
       "versions": [
         {
           "version": "0.1.0",
-          "publishTimestamp": 1798188972,
+          "publishTimestamp": 1798191440,
           "source": {
             "type": "git",
             "url": "https://github.com/DaoMingyuan/QGIS-kanyu-mcp-DeepSeek-harness",
-            "commit": "9ad52b7197ecf093df1f548ecac14183132bb6b0"
+            "commit": "6a81085d6c0974bcc74123ea691117f019313069"
           },
           "engines": {
             "dsh": ">=0.3.0-rc.4 <0.5.0"
