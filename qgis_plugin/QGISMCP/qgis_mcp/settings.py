@@ -45,6 +45,10 @@ def load_settings(store: Any = None) -> QgisMcpSettings:
 
 
 def save_settings(store: Any, config: QgisMcpSettings) -> None:
+    if store is None:
+        from qgis.core import QgsSettings
+
+        store = QgsSettings()
     config.validate()
     store.setValue("QGISMCP/enabled", config.enabled)
     store.setValue("QGISMCP/port", config.port)

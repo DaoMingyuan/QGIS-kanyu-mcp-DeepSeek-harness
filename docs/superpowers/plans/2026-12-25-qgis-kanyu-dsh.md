@@ -93,7 +93,7 @@
   - 模拟私有 provider 被列表、帮助、执行统一拒绝；公开 `native:buffer` 可用。批量统计断言使用 `QgsStatisticalSummary`，无 `core_bridge` import。
 - [ ] **Step 2: 运行测试确认失败**
 - [ ] **Step 3: 实现 provider 过滤和 QGIS C++ 统计适配**
-  - `native/gdal/qgis/grass/script/model/project` 按实测注册表确定精确公开集合；不读取或复制任何商业算法清单。
+  - `3d/gdal/grass/native/pdal/qgis` 按实测注册表确定精确公开集合；不读取或复制任何商业算法清单。
 - [ ] **Step 4: 运行单元与双 QGIS 集成测试**
   - 实际调用公开算法帮助和一个小型公开算法；断言私有依赖扫描为零。
 - [ ] **Step 5: 提交**

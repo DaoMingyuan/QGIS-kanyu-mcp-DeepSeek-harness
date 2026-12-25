@@ -15,7 +15,7 @@
 ## 约束
 
 - DSH npm `latest` 当前为 `0.3.0-rc.4`，官方源码与 `alpha` 当前为 `0.4.0-alpha.1`；使用二者共有的 `dsh-agent-preset` 和 `dsh-mcp-client` 公共 API，声明兼容范围并实测可用版本。
-- DSH 桌面端 profile 名为 `desktop`，安装命令使用 `dsh plugin --profile desktop add ...`；实际桌面内置 CLI 的路径由安装检测脚本解析。
+- DSH 桌面端 profile 名为 `desktop`，由 Electron 独占管理；通过 Desktop 插件管理界面安装。CLI 组合验证使用隔离 `web` profile，不能用 npm CLI 结果冒充桌面验收。
 - `QGISMCP` 是 32 字符以内的合法 MCP namespace，工具公开名为 `mcp__QGISMCP__<tool>`。
 - QGIS 服务仅绑定 `127.0.0.1`，默认端口 `18765`，支持本机配置端口和自动重连；QGIS 未启动时 DSH 仍可启动。
 - QGIS 4.x / Qt6，最低支持 4.0.3，当前验证基线 4.4.0。QGIS Python 层只编排公开 QGIS API；没有自研原生算法或授权模块。

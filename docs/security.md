@@ -18,7 +18,7 @@
 
 本仓库不包含商业授权、许可证、加密或混淆实现，不包含商业算法清单、私有原生桥接、原生二进制、用户历史数据库或私有配置。
 
-Processing 仅允许公开 QGIS provider：`3d/gdal/grass/model/native/pdal/project/qgis/script`。列表、帮助、运行、批处理和参数校验统一执行过滤，防止通过开源桥接调用其他商业算法。
+Processing 仅允许公开 QGIS provider：`3d/gdal/grass/native/pdal/qgis`。列表、帮助、运行、批处理和参数校验统一执行过滤，拒绝自定义脚本及复合模型入口，防止通过开源桥接间接调用其他商业算法。
 
 `qgis-plugin-builder` 仅含公开开发、测试、安装与打包知识，不含原生保护和授权工作流。
 

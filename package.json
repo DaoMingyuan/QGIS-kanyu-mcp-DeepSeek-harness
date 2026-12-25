@@ -6,6 +6,10 @@
   "files": [
     "cordis.patch.yml",
     "assets/",
+    "docs/installation.md",
+    "docs/usage.md",
+    "docs/architecture.md",
+    "docs/security.md",
     "skills/",
     "README.md",
     "README.zh.md",
@@ -19,7 +23,8 @@
   },
   "scripts": {
     "check": "node scripts/check-config.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/dsh_qgis_e2e.mjs"
   },
   "devDependencies": {
     "yaml": "^2.9.1"

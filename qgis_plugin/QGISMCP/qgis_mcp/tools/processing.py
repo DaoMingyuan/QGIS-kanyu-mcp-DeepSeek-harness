@@ -108,7 +108,7 @@ LIST_PROCESSING_MODELS_SCHEMA = {
             "properties": {
                 "source": {
                     "type": "string",
-                    "description": "模型来源：project（工程模型管理器）或 provider（模型提供方），默认 project",
+                    "description": "模型来源：project（工程模型管理器）或 provider（模型提供方），默认 project；仅用于枚举，不允许执行复合模型",
                 },
             },
             "required": [],
@@ -827,12 +827,14 @@ def validate_processing_parameters(args: dict[str, Any]) -> dict[str, Any]:
 
 @register_tool(CANCEL_PROCESSING_TASK_SCHEMA)
 def cancel_processing_task(args: dict[str, Any]) -> dict[str, Any]:
+    task_id = str(args.get("task_id", "")).strip()
+    if not task_id:
+        return {"error": "必须明确指定 task_id，不能批量取消任务", "code": "TASK_ID_REQUIRED"}
     try:
         from qgis.core import QgsApplication
         task_manager = QgsApplication.taskManager()
         if task_manager is None:
             return {"error": "任务管理器不可用"}
-        task_id = str(args.get("task_id", ""))
         cancelled = 0
         for task in task_manager.tasks():
             current_id = str(task.taskId()) if hasattr(task, "taskId") else ""

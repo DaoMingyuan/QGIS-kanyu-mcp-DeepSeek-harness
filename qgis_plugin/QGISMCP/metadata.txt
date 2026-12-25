@@ -2,7 +2,7 @@
 name=QGISMCP
 description=Local MCP service for AI-assisted QGIS workflows and DeepSeek Harness.
 version=0.1.0
-qgisMinimumVersion=4.0
+qgisMinimumVersion=4.0.3
 author=Dao Mingyuan
 homepage=https://github.com/DaoMingyuan/QGIS-kanyu-mcp-DeepSeek-harness
 tracker=https://github.com/DaoMingyuan/QGIS-kanyu-mcp-DeepSeek-harness/issues

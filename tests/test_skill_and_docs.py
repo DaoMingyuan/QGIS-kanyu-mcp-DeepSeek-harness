@@ -40,9 +40,18 @@ class SkillAndDocsTests(unittest.TestCase):
                     missing.append(f"{document.relative_to(ROOT)}: {target}")
         self.assertEqual(missing, [])
 
+        missing_reference_paths = []
+        for document in (ROOT / "skills" / "qgis-plugin-builder").rglob("*.md"):
+            for target in re.findall(r"`(references/[^`]+)`", document.read_text(encoding="utf-8")):
+                if not (ROOT / "skills" / "qgis-plugin-builder" / target).exists():
+                    missing_reference_paths.append(f"{document.relative_to(ROOT)}: {target}")
+        self.assertEqual(missing_reference_paths, [])
+
     def test_public_docs_and_skill_have_no_private_runtime_material(self):
         forbidden = (
             "LIC-V2", "RCL-V1", "KANYU_LICENSE", "license_manager", "vip_config",
+            "core_bridge", "audit_kanyutools", "package_kanyutools", "源码保护",
+            "license/status checks", "protected algorithms",
             "user-history", "docs/internal", "E:/BaiduSyncdisk", "C:/Users/Administrator",
             "qgis-native-release-protection", "qgis-ai-harness-help",
         )

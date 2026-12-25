@@ -10,6 +10,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from .public_processing import require_public_algorithm
+
 
 TOOLBOX_ROOT_ENV = "KANYUTOOLS_PYTHON_TOOLBOX_ROOT"
 
@@ -193,6 +195,9 @@ def _render_processing_wrapper_body(algorithm_id: str, parameters: list[dict[str
     target = (algorithm_id or "").strip()
     if not target:
         target = "native:buffer"
+    denied = require_public_algorithm(target)
+    if denied is not None:
+        raise ValueError(f"{denied['code']}: {denied['error']}")
     param_lines = []
     for param in parameters:
         param_lines.append(f"            {param['name']!r}: parameters.get(self.{param['name']}),")
@@ -269,8 +274,8 @@ def render_processing_script(spec: dict[str, Any]) -> str:
 {description}
 
 此文件由堪舆 Code 生成，用于 QGIS Processing Python 脚本工具箱。
-受保护/核心 GIS 算法不要在此处用 Python fallback 重写；应调用 QGIS 原生 Processing
-算法或堪舆工具箱 C++ core + ctypes C ABI。
+核心 GIS 算法不要在此处用 Python fallback 重写；应调用公开 QGIS Processing
+算法或公开 QGIS C++ API。
 """
 
 from qgis.core import (
@@ -346,6 +351,18 @@ def validate_processing_script_code(code: str) -> dict[str, Any]:
                     errors.append(f"禁止调用：{target.id}()")
                 elif isinstance(target, ast.Attribute) and target.attr in {"system", "popen", "remove", "unlink", "rmdir"}:
                     warnings.append(f"检测到敏感调用：{target.attr}()，请确认是否必要。")
+                if (
+                    isinstance(target, ast.Attribute)
+                    and target.attr == "run"
+                    and isinstance(target.value, ast.Name)
+                    and target.value.id == "processing"
+                    and node.args
+                    and isinstance(node.args[0], ast.Constant)
+                    and isinstance(node.args[0].value, str)
+                ):
+                    denied = require_public_algorithm(node.args[0].value)
+                    if denied is not None:
+                        errors.append(f"{denied['code']}: {denied['error']}")
             elif isinstance(node, ast.ClassDef):
                 for base in node.bases:
                     name = ""
@@ -462,8 +479,8 @@ def create_python_toolbox(spec: dict[str, Any]) -> dict[str, Any]:
         readme.write_text(
             "# QGIS Python 工具箱\n\n"
             "本目录由堪舆 Code 生成，用于存放 QGIS Processing Python 脚本。\n\n"
-            "- 脚本应作为编排层或 QGIS/native 算法适配层。\n"
-            "- 受保护核心算法请调用堪舆 C++ core + ctypes C ABI，不要在 Python 中 fallback。\n",
+            "- 脚本应作为公开 QGIS Processing 或公开 QGIS C++ API 的编排层。\n"
+            "- 核心 GIS 算法不要在 Python 中重复实现。\n",
             encoding="utf-8",
         )
 

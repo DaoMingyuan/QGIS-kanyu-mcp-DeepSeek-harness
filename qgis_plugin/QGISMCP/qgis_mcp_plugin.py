@@ -28,7 +28,15 @@ class QgisMcpPlugin:
     def start_server(self) -> int:
         if self.server is not None:
             return self.port
-        config = load_settings()
+        try:
+            config = load_settings()
+        except (TypeError, ValueError) as exc:
+            QMessageBox.warning(
+                self.iface.mainWindow(),
+                "QGISMCP 设置无效",
+                f"无法读取 QGISMCP 设置：{exc}",
+            )
+            return 0
         if not config.enabled:
             return 0
         from .qgis_mcp.main_thread import MainThreadToolExecutor

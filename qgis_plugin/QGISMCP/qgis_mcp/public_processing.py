@@ -7,12 +7,9 @@ PUBLIC_PROVIDER_IDS = frozenset({
     "3d",
     "gdal",
     "grass",
-    "model",
     "native",
     "pdal",
-    "project",
     "qgis",
-    "script",
 })
 
 

@@ -22,6 +22,14 @@ class SettingsTests(unittest.TestCase):
         store.setValue.assert_any_call("QGISMCP/port", 0)
         store.setValue.assert_any_call("QGISMCP/permission_level", 3)
 
+    def test_save_settings_creates_default_qgs_settings(self):
+        qgis_core = MagicMock()
+        sys.modules["qgis.core"] = qgis_core
+        save_settings(None, QgisMcpSettings(enabled=True, port=18765, permission_level=2))
+        qgis_core.QgsSettings.return_value.setValue.assert_any_call("QGISMCP/port", 18765)
+        qgis_core.QgsSettings.return_value.setValue.assert_any_call("QGISMCP/permission_level", 2)
+        qgis_core.QgsSettings.return_value.sync.assert_called_once_with()
+
     def test_invalid_values_are_rejected(self):
         for config in (
             QgisMcpSettings(port=-1),

@@ -42,7 +42,7 @@ test('QGISMCP uses bounded loopback Streamable HTTP with reconnect and on-demand
   assert.equal(mcp.config.toolCallTimeoutMs, 120000)
   assert.equal(mcp.config.toolLoading, 'on-demand')
   assert.equal(mcp.config.reconnect.enabled, true)
-  assert.ok(mcp.config.reconnect.maxAttempts >= 1)
+  assert.equal(mcp.config.reconnect.maxAttempts, 120)
 })
 
 test('bundle has no install-time scripts and supports tested DSH versions', () => {

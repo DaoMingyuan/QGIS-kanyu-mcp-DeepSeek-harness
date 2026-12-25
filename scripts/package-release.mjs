@@ -27,7 +27,8 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
             archive.write(path, pathlib.Path('QGISMCP') / path.relative_to(source))
 print(target)
 `
-execFileSync('python', ['-c', zipCode], {
+const pythonCommand = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+execFileSync(pythonCommand, ['-c', zipCode], {
   cwd: root,
   env: { ...process.env, root_directory: root, zip_name: zipName },
   stdio: 'inherit',

@@ -147,4 +147,4 @@
           enabled: true
           initialDelayMs: 500
           maxDelayMs: 30000
-          maxAttempts: 10
+          maxAttempts: 120

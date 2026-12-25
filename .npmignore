@@ -1,0 +1,10 @@
+.superpowers/
+.tmp/
+.tmp*/
+.github/
+docs/superpowers/
+node_modules/
+releases/
+tests/
+scripts/
+qgis_plugin/

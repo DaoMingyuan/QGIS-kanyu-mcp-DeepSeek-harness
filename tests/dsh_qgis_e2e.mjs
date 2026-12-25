@@ -41,20 +41,11 @@ async function waitForLaunchUrl(getLogs, timeoutMs = 90000) {
   throw new Error(`DSH web did not become ready: ${getLogs().replace(/([?&]token=)[^\s)]+/g, '$1<redacted>')}`)
 }
 
-test('DSH connects to real QGISMCP and starts while QGIS is available', { skip: !enabled, timeout: 180000 }, async () => {
+test('DSH starts offline and reconnects when QGISMCP becomes available', { skip: !enabled, timeout: 180000 }, async () => {
   const home = mkdtempSync(join(tmpdir(), 'qgis-dsh-e2e-'))
   let qgis
   let dsh
   try {
-    qgis = spawn('powershell.exe', ['-NoProfile', '-Command', '& "C:\\Program Files\\QGIS 4.4.0\\bin\\python-qgis.bat" -u tests/qgis_mcp_service.py'], {
-      cwd: root,
-      env: { ...process.env, PYTHONUNBUFFERED: '1' },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
-    const health = await waitHealth('http://127.0.0.1:18765/health')
-    assert.equal(health.service, 'QGISMCP')
-    assert.equal(health.tool_count, 65)
-
     installDsh({ profile: 'web', command: 'npm', env: { ...process.env, DSH_HOME: home } })
     const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
     dsh = spawn(npmCommand, ['exec', '--yes', '--package=node@24.22.3', '--package=@deepseek-ai/dsh@0.4.0-alpha.1', '--', 'dsh', 'web', '--no-open', '--port', '0'], {
@@ -74,7 +65,20 @@ test('DSH connects to real QGISMCP and starts while QGIS is available', { skip: 
     const homeResponse = await fetch(new URL(launchUrl).origin, { headers: { cookie } })
     assert.equal(homeResponse.status, 200)
     assert.equal(new URL(launchUrl).hostname, '127.0.0.1')
-    const connectedHealth = await waitHealth('http://127.0.0.1:18765/health')
+    qgis = spawn('powershell.exe', ['-NoProfile', '-Command', '& "C:\\Program Files\\QGIS 4.4.0\\bin\\python-qgis.bat" -u tests/qgis_mcp_service.py'], {
+      cwd: root,
+      env: { ...process.env, PYTHONUNBUFFERED: '1' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    const health = await waitHealth('http://127.0.0.1:18765/health')
+    assert.equal(health.service, 'QGISMCP')
+    assert.equal(health.tool_count, 65)
+    let connectedHealth
+    for (let attempt = 0; attempt < 40; attempt++) {
+      connectedHealth = await waitHealth('http://127.0.0.1:18765/health')
+      if (connectedHealth.recent_methods.includes('initialize') && connectedHealth.recent_methods.includes('tools/list')) break
+      await new Promise(resolve => setTimeout(resolve, 250))
+    }
     assert.ok(connectedHealth.recent_methods.includes('initialize'))
     assert.ok(connectedHealth.recent_methods.includes('tools/list'))
 

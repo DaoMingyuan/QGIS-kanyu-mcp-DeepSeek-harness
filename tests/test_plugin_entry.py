@@ -8,6 +8,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PluginEntryTests(unittest.TestCase):
+    def test_invalid_stored_settings_show_warning_without_raising(self):
+        qgis = MagicMock()
+        sys.modules.update({"qgis": qgis, "qgis.core": MagicMock(), "qgis.PyQt": MagicMock(), "qgis.PyQt.QtCore": MagicMock(), "qgis.PyQt.QtWidgets": MagicMock()})
+        sys.path.insert(0, str(ROOT / "qgis_plugin"))
+        from QGISMCP import qgis_mcp_plugin
+
+        qgis_mcp_plugin.load_settings = MagicMock(side_effect=ValueError("invalid port"))
+        plugin = qgis_mcp_plugin.QgisMcpPlugin(MagicMock())
+        self.assertEqual(plugin.start_server(), 0)
+        self.assertIsNone(plugin.server)
+        qgis_mcp_plugin.QMessageBox.warning.assert_called_once()
+
     def test_class_factory_starts_and_unloads_service_symmetrically(self):
         qgis = MagicMock()
         qtcore = MagicMock()

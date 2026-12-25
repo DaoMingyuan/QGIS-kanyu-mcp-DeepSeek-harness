@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "qgis_plugin"))
 
 from QGISMCP.qgis_mcp_plugin import QgisMcpPlugin
+from QGISMCP.qgis_mcp.settings import QgisMcpSettings, load_settings, save_settings
 
 
 class Iface:
@@ -87,6 +88,8 @@ def main():
         settings.setValue("QGISMCP/port", 0)
         settings.setValue("QGISMCP/permission_level", 1)
         settings.sync()
+        save_settings(None, QgisMcpSettings(enabled=True, port=0, permission_level=1))
+        assert load_settings().port == 0
         plugin.initGui()
         try:
             assert plugin.port > 0

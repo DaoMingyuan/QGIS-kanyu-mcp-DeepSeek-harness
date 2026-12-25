@@ -20,6 +20,10 @@ class SourceBoundaryTests(unittest.TestCase):
         ]
         self.assertEqual(offenders, [])
 
+    def test_plugin_metadata_requires_verified_qgis_minimum(self):
+        metadata = (PLUGIN / "metadata.txt").read_text(encoding="utf-8")
+        self.assertIn("qgisMinimumVersion=4.0.3", metadata)
+
     def test_plugin_has_no_private_runtime_dependencies(self):
         forbidden = (
             "core_bridge",

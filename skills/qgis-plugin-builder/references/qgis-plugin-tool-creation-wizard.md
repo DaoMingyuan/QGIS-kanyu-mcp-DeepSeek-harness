@@ -336,7 +336,7 @@
 
 ## 第三步后：架构分配（Architecture Allocation）
 
-**目的**：根据功能描述，严格分配代码到 Python 层和 C++ 层，确保符合 `references/qgis-architecture.md` 的强制架构。
+**目的**：根据功能描述，严格分配代码到 Python 层和 C++ 层，确保符合 `references/qgis-plugin-architecture.md` 的强制架构。
 
 ### 分配规则
 

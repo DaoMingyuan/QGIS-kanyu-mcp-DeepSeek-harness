@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: node scripts/check-config.mjs
+      - run: python scripts/audit_release.py
+      - run: node scripts/package-release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qgis-kanyu-release
+          path: |
+            releases/*.tgz
+            releases/*.zip
+            releases/SHA256SUMS.txt
+          if-no-files-found: error

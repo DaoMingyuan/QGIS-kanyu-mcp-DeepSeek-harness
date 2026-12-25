@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a reproducible problem without private data
+title: '[Bug]: '
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: DSH and QGIS versions
+      placeholder: DSH 0.3.0-rc.5, QGIS 4.4.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps and actual result
+      description: Use a minimal disposable project. Do not attach credentials or private project files.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true

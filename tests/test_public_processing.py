@@ -14,15 +14,16 @@ class PublicProcessingTests(unittest.TestCase):
     def test_public_provider_ids_and_rejection(self):
         for algorithm_id in (
             "native:buffer", "gdal:cliprasterbyextent", "qgis:fieldcalculator",
-            "grass:r.mapcalc", "3d:demtexture", "pdal:info", "model:example",
-            "project:example", "script:example",
+            "grass:r.mapcalc", "3d:demtexture", "pdal:info",
         ):
             with self.subTest(algorithm_id=algorithm_id):
                 self.assertTrue(is_public_algorithm(algorithm_id))
                 self.assertIsNone(require_public_algorithm(algorithm_id))
-        self.assertFalse(is_public_algorithm("commercial:private_algorithm"))
-        rejected = require_public_algorithm("commercial:private_algorithm")
-        self.assertEqual(rejected["code"], "PUBLIC_ALGORITHM_REQUIRED")
+        for algorithm_id in ("commercial:private_algorithm", "script:custom", "model:composite", "project:composite"):
+            with self.subTest(algorithm_id=algorithm_id):
+                self.assertFalse(is_public_algorithm(algorithm_id))
+                rejected = require_public_algorithm(algorithm_id)
+                self.assertEqual(rejected["code"], "PUBLIC_ALGORITHM_REQUIRED")
 
     def test_all_processing_surfaces_filter_private_algorithms(self):
         result = subprocess.run(

@@ -32,7 +32,7 @@ QGIS 4.x QGISMCP plugin
 - `qgis_mcp/mcp_server.py`：4 MiB 请求上限、回环 Host 检查、JSON Content-Type、JSON-RPC 与有界方法历史。
 - `qgis_mcp/main_thread.py`：后台 HTTP 工作线程通过 Qt queued invocation 调用主线程；关闭后拒绝新调用。
 - `qgis_mcp/tools/`：230 个公开工具的名称、schema、权限和执行函数。
-- `qgis_mcp/public_processing.py`：公开 provider 集合 `3d/gdal/grass/model/native/pdal/project/qgis/script`。
+- `qgis_mcp/public_processing.py`：公开 provider 集合 `3d/gdal/grass/native/pdal/qgis`。
 - `qgis_mcp/settings.py`：`QGISMCP/{enabled,port,permission_level}`，默认 `true/18765/1`。
 
 Python 负责 QGIS 对象编排，GIS 几何、统计和 Processing 使用 QGIS C++ 实现。批量统计使用 `QgsStatisticalSummary`，不依赖原项目私有原生桥接。
