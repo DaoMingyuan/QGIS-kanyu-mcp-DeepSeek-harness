@@ -1,0 +1,18 @@
+[general]
+name=QGISMCP
+description=Local MCP service for AI-assisted QGIS workflows and DeepSeek Harness.
+version=0.1.0
+qgisMinimumVersion=4.0
+author=Dao Mingyuan
+homepage=https://github.com/DaoMingyuan/QGIS-kanyu-mcp-DeepSeek-harness
+tracker=https://github.com/DaoMingyuan/QGIS-kanyu-mcp-DeepSeek-harness/issues
+repository=https://github.com/DaoMingyuan/QGIS-kanyu-mcp-DeepSeek-harness
+about=Provides public QGIS project, layer, canvas, layout and Processing tools to a local DeepSeek Harness conversation. The service binds to loopback and starts in read-only mode.
+tags=AI,MCP,DeepSeek Harness,GIS,automation
+category=Plugins
+experimental=True
+deprecated=False
+server=False
+hasProcessingProvider=no
+supportsQt6=True
+license=MIT
