@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "title": {
+    "en": "QGIS kanyu mcp DeepSeek harness",
+    "zh": "QGIS 堪舆 DeepSeek Harness 插件"
+  },
+  "description": {
+    "en": "AI-assisted QGIS workflows with QGISMCP and public QGIS plugin development skills.",
+    "zh": "通过 QGISMCP 和公开插件开发技能，在 DeepSeek Harness 中操控 QGIS。"
+  },
+  "metadata": {
+    "categories": {
+      "gis": { "title": { "en": "GIS", "zh": "地理信息" } },
+      "development": { "title": { "en": "Development", "zh": "开发工具" } }
+    },
+    "labels": {
+      "qgis": { "title": { "en": "QGIS", "zh": "QGIS" } },
+      "mcp": { "title": { "en": "MCP", "zh": "MCP" } }
+    }
+  },
+  "plugins": [
+    {
+      "name": "qgis-kanyu-mcp-deepseek-harness",
+      "title": {
+        "en": "QGIS kanyu mcp DeepSeek harness",
+        "zh": "QGIS 堪舆"
+      },
+      "description": {
+        "en": "QGIS conversation mode, automatic QGISMCP registration and public QGIS plugin development skills.",
+        "zh": "QGIS 对话模式、自动 QGISMCP 注册和公开 QGIS 插件开发技能。"
+      },
+      "icon": "../assets/icon.svg",
+      "author": "Dao Mingyuan",
+      "homepage": "https://github.com/DaoMingyuan/QGIS-kanyu-mcp-DeepSeek-harness#readme",
+      "repository": {
+        "url": "https://github.com/DaoMingyuan/QGIS-kanyu-mcp-DeepSeek-harness"
+      },
+      "metadata": {
+        "category": "gis",
+        "labels": ["qgis", "mcp"]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1798188972,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/DaoMingyuan/QGIS-kanyu-mcp-DeepSeek-harness",
+            "commit": "9ad52b7197ecf093df1f548ecac14183132bb6b0"
+          },
+          "engines": {
+            "dsh": ">=0.3.0-rc.4 <0.5.0"
+          }
+        }
+      ]
+    }
+  ]
+}
